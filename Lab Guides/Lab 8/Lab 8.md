@@ -90,11 +90,13 @@ After completing this lab, you will be able to:
 
     - **Resource group:** @lab.CloudResourceGroup(ResourceGroup1).Name
     - **Server name:** `sql-fabrikam-dr-@lab.labinstance.id`
-    - **Location:** **@lab.CloudResourceGroup(ResourceGroup1).Location**
+    - **Location:** **East US**
     - **Authentication method:** Use SQL authentication
     - **Server admin login:** `sqladminuser`
     - **Password** and **Confirm password:** `Fabrikam!Lab2026`
 
+    >[!Alert] Double check the location is set to **East US** or any other available Region that is NOT @lab.CloudResourceGroup(ResourceGroup1).Location.
+    
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%208/media/image16.png)
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%208/media/image17.png)
