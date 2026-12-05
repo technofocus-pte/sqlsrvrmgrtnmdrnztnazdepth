@@ -674,13 +674,15 @@ Auditors expect logs to be kept for a defined period and summarised on request.
     **Bash**
 
     ```
-    echo "RG=$RG LAW=$LAW"  # both must show values; if empty, rerun Getting Started, Task 4
+    [ -n "$RG" ] && [ -n "$LAW" ] || { RG=$(az monitor log-analytics workspace list --query '[?starts_with(name, `"DefaultWorkspace"`) == `false`] | [0].resourceGroup' -o tsv); LAW=$(az monitor log-analytics workspace list --query '[?starts_with(name, `"DefaultWorkspace"`) == `false`] | [0].name' -o tsv); }
+echo "RG=$RG LAW=$LAW"  # both must show values; if empty, rerun the Getting Started step that creates the Log Analytics workspace
 
-    # Keep audit data for 90 days (adjust to your policy)
-    az monitor log-analytics workspace update -g $RG -n $LAW --retention-time 90 -o none
+# Keep audit data for 90 days (adjust to your policy)
+az monitor log-analytics workspace update -g $RG -n $LAW --retention-time 90 -o none
 
-    az monitor log-analytics workspace show -g $RG -n $LAW --query retentionInDays -o tsv
+az monitor log-analytics workspace show -g $RG -n $LAW --query retentionInDays -o tsv
     ```
+**Note**: Run this in Cloud Shell (Bash), not in the **Log Analytics** query editor. If your Cloud Shell session restarted, the first line finds your resource group and workspace automatically. The last command should print 90.
 
     **Expected result:** **90**. Retention beyond the included 31 days adds a small storage charge.
 
@@ -706,18 +708,20 @@ Auditors expect logs to be kept for a defined period and summarised on request.
 
     **KQL: sensitive reads**
 
-    ```kusto
+    ```
     AzureDiagnostics
-    | where Category == "SQLSecurityAuditEvents"
-    | where isnotempty(data_sensitivity_information_s)
-    | project TimeGenerated, server_principal_name_s, statement_s,
-              data_sensitivity_information_s
-    | order by TimeGenerated desc
+| where Category == "SQLSecurityAuditEvents"
+| where isnotempty(data_sensitivity_information_s)
+| project TimeGenerated, server_principal_name_s, statement_s,
+          data_sensitivity_information_s
+| order by TimeGenerated desc
     ```
 
     The `data_sensitivity_information_s` column lists the labels each statement touched, giving the auditor a personal-data access report without parsing SQL. If no rows appear yet, wait 2 to 3 minutes and run it again.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2011/media/image79.png)
+   ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2011/media/image79.png)
+
+**Note**: Audit logs can take up to 15 minutes to reach the Log Analytics workspace. If you see Failed to resolve scalar expression or No results, continue with the next step and run this query again later. Results appear only after a query has read a column that has a sensitivity label, for example: SELECT TOP (20) FirstName, LastName, EmailAddress, Phone FROM SalesLT.Customer;
 
 1. Run the summary report:
 
@@ -725,15 +729,17 @@ Auditors expect logs to be kept for a defined period and summarised on request.
 
     ```
     AzureDiagnostics
-    | where Category == "SQLSecurityAuditEvents"
-    | where TimeGenerated > ago(24h)
-    | where isnotempty(data_sensitivity_information_s)
-    | summarize SensitiveReads = count(), LastAccess = max(TimeGenerated)
-        by server_principal_name_s, database_principal_name_s
-    | order by SensitiveReads desc
+| where Category == "SQLSecurityAuditEvents"
+| where TimeGenerated > ago(24h)
+| where isnotempty(data_sensitivity_information_s)
+| summarize SensitiveReads = count(), LastAccess = max(TimeGenerated)
+    by server_principal_name_s, database_principal_name_s
+| order by SensitiveReads desc
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2011/media/image80.png)
+   ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2011/media/image80.png)
+
+**Note**: Audit logs can take up to 15 minutes to reach the Log Analytics workspace. If you see Failed to resolve scalar expression or No results, continue with the next step and run this query again later. Results appear only after a query has read a column that has a sensitivity label, for example: SELECT TOP (20) FirstName, LastName, EmailAddress, Phone FROM SalesLT.Customer;
 
 1. Click **Save > Save as query**, name it **Sensitive data access report**, and click **Save**, so it can be rerun for every audit.
 
