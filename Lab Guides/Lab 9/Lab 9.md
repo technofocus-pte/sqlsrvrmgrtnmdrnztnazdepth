@@ -550,7 +550,7 @@ WHERE NOT EXISTS (SELECT 1 FROM dbo.ProductEmbeddings e WHERE e.ProductID = p.Pr
 SELECT COUNT(*) AS products FROM dbo.ProductEmbeddings;
 ```
 
-**Expected result:** about 290 rows with NULL embeddings. A few product models have more than one English description, so the query takes one per product; it also skips products already loaded, so it is safe to rerun.
+**Expected result:** about 294 rows with NULL embeddings. A few product models have more than one English description, so the query takes one per product; it also skips products already loaded, so it is safe to rerun.
 
 ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%209/media/image15.png)
 
@@ -558,11 +558,21 @@ SELECT COUNT(*) AS products FROM dbo.ProductEmbeddings;
 
 **T-SQL**
 
-```sql
+```-- Create the database user for the SQL-Analysts Entra group if it doesn't exist yet
+IF DATABASE_PRINCIPAL_ID('SQL-Analysts') IS NULL
+BEGIN
+    BEGIN TRY
+        CREATE USER [SQL-Analysts] FROM EXTERNAL PROVIDER;   -- Entra group from Lab 9, Exercise 1, Task 4
+    END TRY
+    BEGIN CATCH
+        PRINT 'Could not create SQL-Analysts: ' + ERROR_MESSAGE();
+    END CATCH
+END;
+
 IF DATABASE_PRINCIPAL_ID('SQL-Analysts') IS NOT NULL
-    GRANT SELECT ON dbo.ProductEmbeddings TO [SQL-Analysts];   -- database user from Lab 9, Exercise 1, Task 4
+    GRANT SELECT ON dbo.ProductEmbeddings TO [SQL-Analysts];
 ELSE
-    PRINT 'SQL-Analysts not found: GRANT skipped (Lab 9 group not created).';
+    PRINT 'SQL-Analysts not found: GRANT skipped (complete Lab 9, Exercise 1, Task 4 first).';
 
 ADD SENSITIVITY CLASSIFICATION TO dbo.ProductEmbeddings.Embedding
 WITH (LABEL = 'General', INFORMATION_TYPE = 'AI Embedding', RANK = LOW);
