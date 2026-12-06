@@ -747,7 +747,7 @@ Auditors expect logs to be kept for a defined period and summarised on request.
 
     >[!Note] Audit logs can take up to 15 minutes to reach the Log Analytics workspace. If you see Failed to resolve scalar expression or No results, continue with the next step and run this query again later. Results appear only after a query has read a column that has a sensitivity label, for example: SELECT TOP (20) FirstName, LastName, EmailAddress, Phone FROM SalesLT.Customer;
 
-1. Click **Save > Save as query**, name it **Sensitive data access report**, and click **Save**, so it can be rerun for every audit.
+1. Select **Save**, enter +++Sensitive data access report+++ as the Query name, select **Save** as **Legacy query**, enter +++Compliance++ as the **Legacy category**, and then select **Save**.
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2011/media/image81.png)
 
