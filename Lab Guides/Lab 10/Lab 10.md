@@ -35,7 +35,7 @@ This is the first of three connected labs. Lab 10 adds governance and data prote
 
 1. On the portal **Home** page, under **Azure services**, click **SQL databases**.
 
-    - If the tile is not shown, type `Azure SQL Database` in the search bar at the top, and then select **Azure SQL Database** under **Services**.
+    - If the tile is not shown, type `+++Azure SQL Database+++` in the search bar at the top, and then select **Azure SQL Database** under **Services**.
     - Do not select **Azure SQL** (a hub page with no **Create** button), **Azure SQL Database Hyperscale** (it pre-selects the Hyperscale tier), or **SQL Server databases** (Azure Arc).
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2010/media/image2.png)
@@ -238,7 +238,7 @@ In this exercise, you make your account the Microsoft Entra administrator, grant
 
 You will grant database access to an Entra group rather than to individual people. Check whether the group exists, and create it if not.
 
-1. In the portal search bar, type `Microsoft Entra ID`.
+1. In the portal search bar, type `+++Microsoft Entra ID+++`.
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2010/media/image36.png)
 
@@ -331,22 +331,33 @@ Use **Option A** if SSMS is installed on your lab machine; otherwise, use **Opti
 
 1. In your query window, run the following code:
 
-    ```T-SQL
-    -- Members of the Entra group inherit access; no per-person users needed
-    CREATE USER [SQL-Analysts] FROM EXTERNAL PROVIDER;
-    ALTER ROLE db_datareader ADD MEMBER [SQL-Analysts];
+    ```-- Members of the Entra group inherit access; no per-person users needed
+IF DATABASE_PRINCIPAL_ID('SQL-Analysts') IS NULL
+BEGIN
+    BEGIN TRY
+        CREATE USER [SQL-Analysts] FROM EXTERNAL PROVIDER;
+    END TRY
+    BEGIN CATCH
+        PRINT 'Could not create SQL-Analysts: ' + ERROR_MESSAGE();
+    END CATCH
+END;
 
-    -- Verify Entra-based principals
-    SELECT name, type_desc, authentication_type_desc
-    FROM sys.database_principals
-    WHERE type IN ('E', 'X'); -- E = external user, X = external group
+IF DATABASE_PRINCIPAL_ID('SQL-Analysts') IS NOT NULL
+    ALTER ROLE db_datareader ADD MEMBER [SQL-Analysts];
+ELSE
+    PRINT 'SQL-Analysts not found: sign in with Microsoft Entra authentication and run this again.';
+
+-- Verify Entra-based principals
+SELECT name, type_desc, authentication_type_desc
+FROM sys.database_principals
+WHERE type IN ('E', 'X'); -- E = external user, X = external group
     ```
 
     **Expected result:** one row for **SQL-Analysts** with type **EXTERNAL_GROUP** and authentication type **EXTERNAL**.
 
-    If you see **Principal 'SQL-Analysts' could not be found**, the group does not exist or the name differs. Return to Task 2, then run the whole script again; nothing after line 1 runs when line 1 fails.
+ If you see **Principal 'SQL-Analysts' could not be found**, the group does not exist or the name differs. Return to Task 2, then run the whole script again; nothing after line 1 runs when line 1 fails.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2010/media/image49.png)
+   ![](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%2010/media/image49.png)
 
 
 ### Task 5: Enforce Entra-only authentication and validate
@@ -409,7 +420,7 @@ Use **Option A** if SSMS is installed on your lab machine; otherwise, use **Opti
 
 ### Task 1: Create a Log Analytics workspace
 
-1. In the portal search bar, type `Log Analytics workspaces`.
+1. In the portal search bar, type +++Log Analytics workspaces+++.
 
 1. Under **Services**, select **Log Analytics workspaces**.
 
