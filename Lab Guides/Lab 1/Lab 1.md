@@ -452,7 +452,11 @@ These objects live in master or msdb. They don't move when a database is backed 
   
     ![A screenshot of a computer Description automatically generated](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%201/media/image48.png)
 
-    - Go back and click **View details** on the **Azure SQL Managed
+    - To go back and navigate to **Migration Targets** page, click on **Migration Targets** option at the top.
+      
+    ![A screenshot of a computer Description automatically generated](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%201/media/image86.png)
+       
+    - Click **View details** on the **Azure SQL Managed
     Instance** card. One database is **Ready with warnings**. Switch to **Compatibility findings** and read the warning. Then compare: the same database is **Not ready** for Azure SQL Database. The same feature can block one target and only warn on another.
 
     ![A screenshot of a computer Description automatically generated](https://raw.githubusercontent.com/technofocus-pte/sqlsrvrmgrtnmdrnztnazdepth/refs/heads/main/Lab%20Guides/Lab%201/media/image49.png)
